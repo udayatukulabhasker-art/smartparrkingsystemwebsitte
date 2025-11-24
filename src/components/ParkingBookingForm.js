@@ -30,7 +30,7 @@ function ParkingBookingForm() {
             setLoading(true);
             setError(null);
             try {
-                const res = await fetch('http://localhost:3000/malls/locations');
+                const res = await fetch(`https://${process.env.IP}/malls/locations`);
                 if (!res.ok) throw new Error('Failed to fetch locations');
                 const data = await res.json();
                 setLocations(data);
@@ -50,7 +50,7 @@ function ParkingBookingForm() {
             setLoading(true);
             setError(null);
             try {
-                const res = await fetch(`http://localhost:3000/malls?location=${tempData.location}`);
+                const res = await fetch(`https://${process.env.IP}/malls?location=${tempData.location}`);
                 if (!res.ok) throw new Error('Failed to fetch malls');
                 const data = await res.json();
                 setMalls(data);
@@ -70,7 +70,7 @@ function ParkingBookingForm() {
             setLoading(true);
             setError(null);
             try {
-                const res = await fetch(`http://localhost:3000/slots/floors?mall_id=${tempData.mall}`);
+                const res = await fetch(`https://${process.env.IP}/slots/floors?mall_id=${tempData.mall}`);
                 if (!res.ok) throw new Error('Failed to fetch floors');
                 const data = await res.json();
                 setFloors(data);
@@ -90,7 +90,7 @@ function ParkingBookingForm() {
             setLoading(true);
             setError(null);
             try {
-                const res = await fetch(`http://localhost:3000/slots?mall_id=${tempData.mall}&floor_no=${tempData.floor}`);
+                const res = await fetch(`https://${process.env.IP}/slots?mall_id=${tempData.mall}&floor_no=${tempData.floor}`);
                 if (!res.ok) throw new Error('Failed to fetch slots');
                 const data = await res.json();
                 setSlots(data);
@@ -113,7 +113,7 @@ function ParkingBookingForm() {
                 cookies.set('activeBooking', formData.slot, { path: '/', maxAge: 60 * 60 * 24 });
             }
         } else {
-            fetch('http://localhost:3000/book?slot_id=' + activeBooking)
+            fetch(`https://${process.env.IP}/book?slot_id=` + activeBooking)
                 .then((res) => res.json())
                 .then((data) => {
                     if (data.length < 1) {
@@ -152,14 +152,14 @@ function ParkingBookingForm() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        fetch(`http://localhost:3000/users`, {
+        fetch(`https://${process.env.IP}/users`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: formData.name, phone: formData.phone, vehicle_no: formData.vehicle_no }),
         })
             .then((res) => res.json())
             .then((data) => {
-                return fetch('http://localhost:3000/book', {
+                return fetch(`https://${process.env.IP}/book`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ user_id: data.id, slot_id: formData.slot, time: formData.time }),
@@ -168,7 +168,7 @@ function ParkingBookingForm() {
             .then((res) => res.json())
             .catch((err) => console.error(err));
 
-        fetch(`http://localhost:3000/slots`, {
+        fetch(`https://${process.env.IP}/slots`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: formData.slot, is_available: false }),

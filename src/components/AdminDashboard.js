@@ -8,7 +8,7 @@ function LoginForm({ onLoginSuccess, onToggle }) {
     const handleSubmit = (e) => {
         e.preventDefault();
         setIsSubmitting(true);
-        fetch('http://localhost:3000/admin/login', {
+        fetch(`https://${process.env.IP}/admin/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password }),
@@ -88,7 +88,7 @@ function RegisterForm({ onToggle }) {
             return;
         }
 
-        const res = await fetch('http://localhost:3000/admin/register', {
+        const res = await fetch(`https://${process.env.IP}/admin/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, email, phone, password }),
@@ -178,7 +178,7 @@ function RegisterMall({ adminId, onRegister }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await fetch('http://localhost:3000/malls', {
+            await fetch(`https://${process.env.IP}/malls`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ admin_id: adminId, name: formData.name, location: formData.location }),
@@ -189,7 +189,7 @@ function RegisterMall({ adminId, onRegister }) {
                         console.log(data.id);
                         for (let i = 1; i <= formData.floors; i++) {
                             for (let j = 1; j <= formData.slots; j++) {
-                                await fetch('http://localhost:3000/slots', {
+                                await fetch(`https://${process.env.IP}/slots`, {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({ mall_id: data.id, floor_no: i, slot_no: j }),
@@ -273,7 +273,7 @@ function Dashboard({ mallId }) {
         const fetchFloors = async () => {
             if (!tempData.mall) return;
             try {
-                const res = await fetch(`http://localhost:3000/slots/floors?mall_id=${tempData.mall}`);
+                const res = await fetch(`https://${process.env.IP}/slots/floors?mall_id=${tempData.mall}`);
                 if (!res.ok) throw new Error('Failed to fetch floors');
                 const data = await res.json();
                 setFloors(data);
@@ -289,7 +289,7 @@ function Dashboard({ mallId }) {
         const fetchSlots = async () => {
             if (!tempData.floor || !tempData.mall) return;
             try {
-                const res = await fetch(`http://localhost:3000/slots?mall_id=${tempData.mall}&floor_no=${tempData.floor}`);
+                const res = await fetch(`https://${process.env.IP}/slots?mall_id=${tempData.mall}&floor_no=${tempData.floor}`);
                 if (!res.ok) throw new Error('Failed to fetch slots');
                 const data = await res.json();
                 setSlots(data);
@@ -303,7 +303,7 @@ function Dashboard({ mallId }) {
 
     const handleSlotSelection = (slot) => {
         if (!slot.is_available) {
-            fetch("http://localhost:3000/slots/admin?slot_id=" + slot.id)
+            fetch(`https://${process.env.IP}/slots/admin?slot_id=` + slot.id)
                 .then((res) => res.json())
                 .then((data) => {
                     setTempData({ ...tempData, name: data[0].name, phone: data[0].phone, vehicle_no: data[0].vehicle_no });
@@ -374,7 +374,7 @@ function AdminDashboard() {
 
     const handleLoginSuccess = async (id) => {
         setAdminId(id);
-        fetch('http://localhost:3000/malls/admin?id=' + id)
+        fetch(`https://${process.env.IP}/malls/admin?id=` + id)
             .then((res) => res.json())
             .then((data) => {
                 if (data.length > 0) {
